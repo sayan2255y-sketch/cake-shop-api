@@ -5,7 +5,8 @@ const contactSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 100
     },
     email: {
         type: String,
@@ -15,13 +16,20 @@ const contactSchema = new mongoose.Schema({
     },
     phone: {
         type: String,
-        required: true,
-        trim: true
+        trim: true,
+        default: ''
+    },
+    subject: {
+        type: String,
+        trim: true,
+        default: 'General enquiry',
+        maxlength: 150
     },
     message: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 5000
     }
 }, { timestamps: true });
 
