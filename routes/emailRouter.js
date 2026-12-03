@@ -150,10 +150,10 @@ router.post("/confirm", async (req, res) => {
                     ${item.quantity}
                 </td>
                 <td style="padding:12px;border-bottom:1px solid #eee;">
-                    Rs. ${item.price.toFixed(2)}
+                    ₹ ${item.price.toFixed(2)}
                 </td>
                 <td style="padding:12px;border-bottom:1px solid #eee;">
-                    Rs. ${(item.price * item.quantity).toFixed(2)}
+                    ₹ ${(item.price * item.quantity).toFixed(2)}
                 </td>
             </tr>
         `).join("");
@@ -207,7 +207,7 @@ router.post("/confirm", async (req, res) => {
                     ${table}
 
                     <h3 style="text-align:right;color:#8b3a50;">
-                        Grand Total: Rs. ${total.toFixed(2)}
+                        Grand Total: ₹ ${total.toFixed(2)}
                     </h3>
 
                     <p>We hope you enjoy your cake!</p>
@@ -243,7 +243,7 @@ router.post("/confirm", async (req, res) => {
                     ${table}
 
                     <h3 style="color:#8b3a50;">
-                        Total Amount: Rs. ${total.toFixed(2)}
+                        Total Amount: ₹ ${total.toFixed(2)}
                     </h3>
                 `
             )

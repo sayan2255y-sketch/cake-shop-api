@@ -9,10 +9,10 @@ const paymentSchema = new mongoose.Schema(
             required: true
         },
 
+        // Razorpay ID is optional for COD orders
         razorpayOrderId: {
             type: String,
-            unique: true,
-            sparse: true
+            default: undefined
         },
 
         razorpayPaymentId: {

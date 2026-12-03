@@ -4,14 +4,25 @@ const { GoogleGenAI } = require("@google/genai");
 
 const router = express.Router();
 
+// Gemini API Configuration
+const apiKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY;
+
+if (!apiKey) {
+    console.error("Gemini API Key is missing!");
+}
+
 const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY
+    apiKey: apiKey
 });
 
+// Chatbot API
 router.post("/chat", async (req, res) => {
     try {
         const { message, history = [] } = req.body;
 
+        // Validate message
         if (!message || typeof message !== "string" || !message.trim()) {
             return res.status(400).json({
                 success: false,
@@ -19,11 +30,14 @@ router.post("/chat", async (req, res) => {
             });
         }
 
+        // Validate chat history
         const safeHistory = Array.isArray(history)
-            ? history.slice(-10).filter(item =>
-                ["user", "model"].includes(item.role) &&
-                typeof item.text === "string"
-            )
+            ? history
+                .slice(-10)
+                .filter(item =>
+                    ["user", "model"].includes(item.role) &&
+                    typeof item.text === "string"
+                )
             : [];
 
         const contents = [
@@ -37,24 +51,34 @@ router.post("/chat", async (req, res) => {
             }
         ];
 
+        // Gemini AI Response
         const response = await ai.models.generateContent({
-            model: "gemini-3.8-flash",
-            contents,
+            model: "gemini-2.5-flash",
+            contents: contents,
             config: {
                 systemInstruction:
-                    "You are the friendly AI assistant of a Cake Shop website. Help customers with cakes, products, prices, orders, payments and delivery. Be polite and helpful. Reply in the language used by the customer. Never invent product prices, stock or order status. If you do not know something, ask the customer to contact the shop."
+                    "You are a friendly AI assistant for a Cake Shop website. Help customers with cakes, products, prices, orders, payments and delivery. Reply in the same language as the customer. Be polite and helpful. Never invent product prices, stock availability or order status. If you do not know something, ask the customer to contact the shop."
             }
         });
 
-        res.json({
+        const reply = response.text;
+
+        if (!reply) {
+            return res.status(500).json({
+                success: false,
+                message: "Gemini returned an empty response."
+            });
+        }
+
+        return res.status(200).json({
             success: true,
-            reply: response.text
+            reply: reply
         });
 
     } catch (error) {
-        console.error("Gemini Chat Error:", error.message);
+        console.error("Gemini Chat Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "AI chatbot is temporarily unavailable."
         });
